@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI in Scientific Research — Workshop Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+ --bg:#0a0c14;
+ --surface:#12151f;
+ --surface2:#1a1e2e;
+ --border:#252a3e;
+ --text:#e8ebf4;
+ --text-dim:#8890a8;
+ --accent:#5b7dff;
+ --accent-glow:rgba(91,125,255,0.25);
+ --accent2:#a78bfa;
+ --green:#34d399;
+ --green-dim:rgba(52,211,153,0.12);
+ --orange:#fb923c;
+ --orange-dim:rgba(251,146,60,0.12);
+ --red:#f87171;
+ --red-dim:rgba(248,113,113,0.12);
+ --gold:#facc15;
+ --radius:12px;
+ --font:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+ --mono:'JetBrains Mono','Fira Code',monospace
+}
+body{
+ background:var(--bg);
+ color:var(--text);
+ font-family:var(--font);
+ line-height:1.65;
+ min-height:100vh;
+ background-image:radial-gradient(circle at 25% 0%,rgba(91,125,255,0.03) 0%,transparent 50%),radial-gradient(circle at 75% 100%,rgba(167,139,250,0.03) 0%,transparent 50%);
+ background-attachment:fixed
+}
+.container{max-width:1100px;margin:0 auto;padding:0 24px}
+
+/* SCROLL PROGRESS */
+#scroll-progress{
+ position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));
+ z-index:999;transition:width .1s ease;width:0%
+}
+
+/* HEADER */
+header{
+ background:linear-gradient(135deg,var(--surface) 0%,#141028 50%,#0d1225 100%);
+ border-bottom:1px solid var(--border);
+ padding:36px 0 24px;text-align:center;position:relative;overflow:hidden
+}
+header::before{
+ content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+ background:radial-gradient(circle at 50% 0%,var(--accent-glow) 0%,transparent 60%);
+ opacity:.3;pointer-events:none
+}
+header h1{
+ font-size:2.1rem;font-weight:800;letter-spacing:-.5px;
+ background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 60%,#c084fc 100%);
+ -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text
+}
+header p{color:var(--text-dim);margin-top:6px;font-size:.97rem;font-weight:400}
+
+/* TAB BAR */
+.tab-bar{
+ display:flex;gap:4px;background:var(--surface);
+ border-bottom:1px solid var(--border);overflow-x:auto;
+ position:sticky;top:0;z-index:100;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ background:rgba(18,21,31,.92);padding:0 24px
+}
+.tab-btn{
+ padding:14px 24px;background:transparent;border:none;
+ color:var(--text-dim);font-size:.88rem;cursor:pointer;
+ white-space:nowrap;position:relative;font-weight:500;
+ font-family:var(--font);transition:color .25s
+}
+.tab-btn::after{
+ content:'';position:absolute;bottom:0;left:50%;width:0;height:2px;
+ background:linear-gradient(90deg,var(--accent),var(--accent2));
+ transition:all .3s ease;border-radius:2px;transform:translateX(-50%)
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--accent)}
+.tab-btn.active::after{width:70%}
+
+/* TAB PANELS */
+.tab-panel{display:none;padding:32px 0 60px}
+.tab-panel.active{display:block;animation:panelIn .4s ease}
+@keyframes panelIn{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+/* CARDS */
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--radius);padding:28px;margin-bottom:22px;
+ transition:border-color .3s,box-shadow .3s,transform .2s
+}
+.card:hover{border-color:rgba(91,125,255,.3);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.card h2{
+ font-size:1.3rem;margin-bottom:14px;
+ display:flex;align-items:center;gap:10px
+}
+.card h3{
+ font-size:1.05rem;margin-bottom:10px;color:var(--accent2);
+ display:flex;align-items:center;gap:8px
+}
+.card p,.card li{color:var(--text-dim);font-size:.94rem;line-height:1.7}
+.card ul,.card ol{padding-left:20px}
+.card li{margin-bottom:6px}
+.card img{
+ width:100%;border-radius:8px;border:1px solid var(--border);
+ margin:14px 0;display:block;
+ transition:transform .3s,box-shadow .3s
+}
+.card img:hover{transform:scale(1.005);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+
+/* STEP CARDS */
+.step-card{
+ background:var(--surface);border:1px solid var(--border);
+ border-left:3px solid var(--accent);
+ border-radius:var(--radius);padding:20px 24px;margin-bottom:14px;
+ cursor:pointer;transition:all .3s ease
+}
+.step-card:hover{border-color:var(--accent);box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.step-card .step-header{display:flex;align-items:center;gap:14px}
+.step-card .step-num{
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+ color:#fff;width:32px;height:32px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ font-weight:700;font-size:.85rem;flex-shrink:0;
+ box-shadow:0 2px 8px var(--accent-glow)
+}
+.step-card .step-title{font-weight:600;font-size:1rem;color:var(--text)}
+.step-card .step-arrow{margin-left:auto;color:var(--text-dim);transition:transform .35s ease;font-size:.8rem}
+.step-card.open .step-arrow{transform:rotate(90deg)}
+.step-card .step-body{
+ display:none;padding-top:16px;border-top:1px solid var(--border);
+ margin-top:16px;animation:slideDown .3s ease
+}
+.step-card.open .step-body{display:block}
+@keyframes slideDown{from{opacity:0;max-height:0}to{opacity:1;max-height:1000px}}
+
+/* FORMS */
+.form-group{margin-bottom:18px}
+.form-group label{
+ display:block;font-size:.86rem;font-weight:600;margin-bottom:6px;
+ color:var(--text);letter-spacing:.01em
+}
+.form-group input,.form-group select,.form-group textarea{
+ width:100%;padding:12px 16px;
+ background:var(--bg);border:1px solid var(--border);border-radius:8px;
+ color:var(--text);font-size:.9rem;font-family:var(--font);
+ transition:border .25s,box-shadow .25s
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+ outline:none;border-color:var(--accent);
+ box-shadow:0 0 0 3px var(--accent-glow)
+}
+.form-group textarea{min-height:110px;resize:vertical}
+.form-group textarea.code{font-family:var(--mono);font-size:.82rem}
+
+/* BUTTONS */
+.btn{
+ display:inline-flex;align-items:center;gap:8px;
+ padding:11px 26px;border:none;border-radius:8px;
+ font-size:.9rem;font-weight:600;cursor:pointer;
+ font-family:var(--font);
+ transition:all .25s ease;position:relative;overflow:hidden
+}
+.btn::after{
+ content:'';position:absolute;inset:0;
+ background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 50%);
+ pointer-events:none;opacity:0;transition:opacity .25s
+}
+.btn:hover::after{opacity:1}
+.btn-primary{
+ background:linear-gradient(135deg,var(--accent),#4a6ae0);
+ color:#fff;box-shadow:0 4px 14px var(--accent-glow)
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--accent-glow)}
+.btn-primary:active{transform:translateY(0)}
+.btn-success{
+ background:linear-gradient(135deg,var(--green),#2dbb84);color:#000;
+ box-shadow:0 4px 14px rgba(52,211,153,.3)
+}
+.btn-success:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(52,211,153,.35)}
+.btn-secondary{
+ background:var(--surface2);color:var(--text);border:1px solid var(--border)
+}
+.btn-secondary:hover{background:var(--border)}
+.btn-sm{padding:7px 16px;font-size:.82rem}
+
+/* PROMPT OUTPUT */
+.prompt-box{
+ background:#0a0c14;border:1px solid var(--border);border-radius:8px;
+ padding:18px;font-family:var(--mono);
+ font-size:.8rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;
+ max-height:420px;overflow-y:auto;
+ color:#c8d0e0;margin:14px 0;
+ box-shadow:inset 0 2px 12px rgba(0,0,0,.3)
+}
+.prompt-actions{display:flex;gap:8px;margin-bottom:12px}
+
+/* SAMPLE TOGGLE */
+.sample-toggle{
+ display:inline-flex;align-items:center;gap:8px;
+ color:var(--accent2);cursor:pointer;font-size:.88rem;
+ margin-top:8px;user-select:none;padding:6px 12px;
+ border-radius:6px;transition:background .2s
+}
+.sample-toggle:hover{background:rgba(167,139,250,.08)}
+.sample-content{display:none;margin-top:16px;animation:slideDown .35s ease}
+.sample-content.show{display:block}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border)}
+th{
+ background:linear-gradient(135deg,var(--surface2),var(--surface));
+ color:var(--accent);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em
+}
+td{color:var(--text-dim)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(91,125,255,.04)}
+
+/* BADGE */
+.badge{
+ display:inline-block;padding:3px 12px;border-radius:20px;
+ font-size:.73rem;font-weight:700
+}
+.badge-green{background:var(--green-dim);color:var(--green)}
+.badge-orange{background:var(--orange-dim);color:var(--orange)}
+.badge-red{background:var(--red-dim);color:var(--red)}
+.badge-blue{background:rgba(91,125,255,.15);color:var(--accent)}
+.badge-gold{background:rgba(250,204,21,.12);color:var(--gold)}
+
+/* TIPS */
+.tip{
+ background:linear-gradient(135deg,rgba(91,125,255,.06),transparent);
+ border-left:3px solid var(--accent);
+ padding:14px 18px;border-radius:0 8px 8px 0;margin:14px 0;font-size:.9rem
+}
+.tip strong{color:var(--accent)}
+
+/* MODELS */
+.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:14px 0}
+.model-card{
+ background:var(--bg);border:1px solid var(--border);border-radius:8px;
+ padding:16px;text-align:center;
+ transition:border-color .25s,transform .2s
+}
+.model-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.model-card h4{font-size:.9rem;margin-bottom:6px;color:var(--text)}
+.model-card p{font-size:.78rem;color:var(--text-dim)}
+.free{color:var(--green);font-weight:600}
+
+/* HIDDEN */
+.hidden{display:none!important}
+
+/* REVIEW CRITIQUES */
+.critique-critical{border-left:3px solid var(--red);padding-left:14px;margin:8px 0;padding:8px 14px;background:var(--red-dim);border-radius:0 6px 6px 0}
+.critique-major{border-left:3px solid var(--orange);padding-left:14px;margin:8px 0;padding:8px 14px;background:var(--orange-dim);border-radius:0 6px 6px 0}
+.critique-minor{border-left:3px solid var(--accent);padding-left:14px;margin:8px 0;padding:8px 14px;background:rgba(91,125,255,.06);border-radius:0 6px 6px 0}
+.critique-critical strong{color:var(--red)}
+.critique-major strong{color:var(--orange)}
+.critique-minor strong{color:var(--accent)}
+
+/* FOOTER */
+footer{text-align:center;padding:36px 0;border-top:1px solid var(--border);color:var(--text-dim);font-size:.85rem}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+ .container{padding:0 16px}
+ header h1{font-size:1.4rem}
+ .tab-btn{padding:12px 14px;font-size:.8rem}
+ .card{padding:20px}
+ .model-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+ .model-grid{grid-template-columns:1fr}
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-dim)}
+
+/* TOAST */
+#toast{
+ position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);
+ background:linear-gradient(135deg,var(--green),#2dbb84);color:#000;
+ padding:12px 28px;border-radius:10px;font-weight:600;font-size:.88rem;
+ opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);
+ pointer-events:none;z-index:999;box-shadow:0 8px 32px rgba(52,211,153,.35);
+ display:flex;align-items:center;gap:8px
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* GLOW KEYFRAMES */
+@keyframes glow{0%,100%{box-shadow:0 0 8px var(--accent-glow)}50%{box-shadow:0 0 20px var(--accent-glow)}}
+.glow-btn{animation:glow 3s ease-in-out infinite}
+
+/* PHONE: more aggressive mobile optimization */
+@media(max-width:600px){
+  .container{padding:0 12px}
+  header h1{font-size:1.25rem}
+  header p{font-size:.82rem;padding:0 10px}
+  .tab-bar{padding:0 8px;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tab-btn{padding:10px 10px;font-size:.75rem;flex-shrink:0}
+  .card{padding:16px;border-radius:10px}
+  .card h2{font-size:1.1rem}
+  .card h3{font-size:.95rem}
+  .card p,.card li,.tip{font-size:.85rem}
+  .card img{border-radius:6px;margin:10px 0}
+  .step-card{padding:14px 16px}
+  .step-card .step-title{font-size:.88rem}
+  .step-card .step-num{width:28px;height:28px;font-size:.78rem;min-width:28px}
+  .step-card .step-body p{font-size:.83rem}
+  .form-group label{font-size:.8rem}
+  .form-group input,.form-group select,.form-group textarea{padding:10px 12px;font-size:.85rem}
+  .btn{padding:10px 18px;font-size:.82rem;width:100%;justify-content:center}
+  .btn-sm{padding:8px 14px;font-size:.78rem;width:auto}
+  .btn+.btn{margin-left:0!important;margin-top:8px}
+  .prompt-box{font-size:.74rem;padding:12px;max-height:300px}
+  .sample-toggle{font-size:.82rem;padding:6px 8px}
+  .model-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .model-card{padding:12px}
+  .model-card h4{font-size:.82rem}
+  .model-card p{font-size:.73rem}
+  table{font-size:.75rem}
+  th,td{padding:8px 8px}
+  .badge{font-size:.65rem;padding:2px 8px}
+  footer{padding:24px 0;font-size:.78rem}
+  .critique-critical,.critique-major,.critique-minor{padding:6px 10px;font-size:.82rem}
+  #toast{font-size:.8rem;padding:10px 20px;bottom:20px}
+}
+@media(max-width:400px){
+  .model-grid{grid-template-columns:1fr}
+  .tab-btn{padding:8px 8px;font-size:.7rem}
+  .card h2{font-size:1rem}
+}
+
+</style>
+</head>
+<body>
+
+<div id="scroll-progress"></div>
+<div id="toast">Copied to clipboard</div>
+
+<header>
+ <div class="container">
+ <h1>AI in Scientific Research</h1>
+ <p>From Identifying Research Gap to Peer Review — Interactive Workshop Companion</p>
+ </div>
+</header>
+
+<div class="tab-bar">
+ <button class="tab-btn active" data-tab="gathering">Source Gathering</button>
+ <button class="tab-btn" data-tab="ideation">Ideation &amp; Gap Finding</button>
+ <button class="tab-btn" data-tab="writing">Academic Writing</button>
+ <button class="tab-btn" data-tab="peerreview">Peer Review</button>
+</div>
+
+<div class="container">
+
+<div class="tab-panel active" id="tab-gathering">
+ <div class="card" style="border-left:4px solid var(--accent)">
+ <h2>Source Gathering with Elicit</h2>
+ <p>Elicit is an AI research assistant that helps you find and organize relevant papers. Follow the steps below — click each step to expand and see the slide illustration.</p>
+ <div class="tip">
+ <strong>Tool:</strong><a href="https://elicit.com" target="_blank" style="color:var(--accent)">elicit.com</a> — free to start, no account required for basic search.
+ </div>
+ </div>
+
+ <div class="step-card open">
+ <div class="step-header">
+ <span class="step-num">1</span>
+ <span class="step-title">Go to elicit.com and enter your research question</span>
+ <span class="step-arrow">▸</span>
+ </div>
+ <div class="step-body">
+ <img src="slides/slide_07.png" alt="Elicit homepage" loading="lazy">
+ <p>Type your research question directly into the search bar. Elicit retrieves semantically relevant papers — not just keyword matches. Example: <em>"What are the latest advances in semiconductor yield optimization?"</em></p>
+ </div>
+ </div>
+
+ <div class="step-card">
+ <div class="step-header">
+ <span class="step-num">2</span>
+ <span class="step-title">Let AI enhance your question</span>
+ <span class="step-arrow">▸</span>
+ </div>
+ <div class="step-body">
+ <img src="slides/slide_08.png" alt="AI-enhanced question" loading="lazy">
+ <p>Elicit suggests refinements to make your search more precise. Review the suggestions and pick the best version.</p>
+ </div>
+ </div>
+
+ <div class="step-card">
+ <div class="step-header">
+ <span class="step-num">3</span>
+ <span class="step-title">Review suggested questions</span>
+ <span class="step-arrow">▸</span>
+ </div>
+ <div class="step-body">
+ <img src="slides/slide_09.png" alt="Suggested questions" loading="lazy">
+ <p>Elicit displays alternative phrasings. Pick the one that best captures your research intent.</p>
+ </div>
+ </div>
+
+ <div class="step-card">
+ <div class="step-header">
+ <span class="step-num">4</span>
+ <span class="step-title">Scroll down for more papers</span>
+ <span class="step-arrow">▸</span>
+ </div>
+ <div class="step-body">
+ <img src="slides/slide_10.png" alt="Scroll for more papers" loading="lazy">
+ <p>Keep scrolling to load additional results. Collect 10–30 relevant papers for a thorough analysis.</p>
+ </div>
+ </div>
+
+ <div class="step-card">
+ <div class="step-header">
+ <span class="step-num">5</span>
+ <span class="step-title">Add custom columns (e.g., Limitations)</span>
+ <span class="step-arrow">▸</span>
+ </div>
+ <div class="step-body">
+ <img src="slides/slide_11.png" alt="Adding limitations column" loading="lazy">
+ <p>Click "Add column" → type "Limitations". Elicit's AI extracts this from each paper. This is crucial for the gap-finding step.</p>
+ <img src="slides/slide_12.png" alt="Column added" loading="lazy">
+ </div>
+ </div>
+
+ <div class="step-card">
+ <div class="step-header">
+ <span class="step-num">6</span>
+ <span class="step-title">Export your data</span>
+ <span class="step-arrow">▸</span>
+ </div>
+ <div class="step-body">
+ <img src="slides/slide_13.png" alt="Export data" loading="lazy">
+ <p>Export as CSV. You get columns: Title, Authors, Abstract, Year, and your custom columns. This data feeds directly into the <strong>Ideation & Gap Finding</strong> step.</p>
+ </div>
+ </div>
+</div>
+
+<div class="tab-panel" id="tab-ideation">
+ <div class="card" style="border-left:4px solid var(--accent2)">
+ <h2>Ideation & Research Gap Finding</h2>
+ <p>Use a powerful LLM prompt to analyze your paper dataset, identify systematic gaps, and generate Q1-ready research directions.</p>
+ </div>
+
+ <div class="card">
+ <h3>The Prompt Template</h3>
+ <img src="slides/slide_15.png" alt="Optimized prompt" loading="lazy">
+ <p>This prompt instructs the AI to act as a senior researcher, cross-analyze papers, and produce a structured gap table. Customize it below with your own data.</p>
+ </div>
+
+ <div class="card">
+ <h3>Build Your Custom Prompt</h3>
+ <p>Fill in the fields below and click <strong>Generate Prompt</strong> to create a ready-to-use prompt for your research.</p>
+
+ <div class="form-group">
+ <label for="ideation-field">Your Research Field</label>
+ <input type="text" id="ideation-field" placeholder="e.g., Semiconductor Manufacturing, Green Chemistry, Oncology...">
+ </div>
+ <div class="form-group">
+ <label for="ideation-papers">Number of Papers in Your Dataset</label>
+ <input type="number" id="ideation-papers" value="13" min="1">
+ </div>
+ <div class="form-group">
+ <label for="ideation-data">Paste Your Paper Data (Title | Summary | Outcomes | Limitations)</label>
+ <textarea id="ideation-data" class="code" rows="6" placeholder="Paper 1: Title ... | Summary ... | Outcomes ... | Limitations ...&#10;Paper 2: ..."></textarea>
+ </div>
+ <div class="form-group">
+ <label for="ideation-model">Recommended AI Model</label>
+ <select id="ideation-model">
+ <option value="Deepseek">Deepseek — Expert model (free, ~3-5 prompts/day)</option>
+ <option value="Claude (5M free tokens)">Claude — best for long context</option>
+ <option value="Kimi 2.6 (10M free tokens)" selected>Kimi 2.6 — large context (10M free tokens)</option>
+ <option value="GLM Turbo (10M free tokens)">GLM Turbo — large context</option>
+ <option value="Ollama (local, free)">Ollama — run large models locally</option>
+ </select>
+ </div>
+
+ <button class="btn btn-primary glow-btn" onclick="buildIdeationPrompt()">Generate Prompt</button>
+ <button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="document.getElementById('ideation-output-card').classList.add('hidden')">Clear</button>
+ </div>
+
+ <div class="card hidden" id="ideation-output-card">
+ <div class="prompt-actions">
+ <button class="btn btn-success btn-sm" onclick="copyPrompt('ideation-prompt-output')">Copy Copy Prompt</button>
+ </div>
+ <div class="prompt-box" id="ideation-prompt-output"></div>
+ </div>
+
+ <div class="card">
+ <div class="sample-toggle" onclick="toggleSample('ideation-sample')">
+ <span id="ideation-sample-icon">▶</span> Show Sample Output
+ </div>
+ <div class="sample-content" id="ideation-sample">
+ <img src="slides/slide_16.png" alt="Sample output" loading="lazy">
+ <img src="slides/slide_17.png" alt="Sample output 2" loading="lazy">
+ <p style="margin-top:14px;color:var(--text-dim)">The AI returns a structured table of research gaps, novelty scores, and Q1-fit rankings:</p>
+ <div class="table-wrap" style="margin-top:10px">
+ <table>
+ <thead><tr><th>Gap #</th><th>Description</th><th>Novelty Aspect</th><th>Research Direction</th><th>Methodology</th><th>Q1 Fit</th></tr></thead>
+ <tbody>
+ <tr><td>1</td><td>No heterogeneous catalyst for mixed pollutants under near-neutral pH</td><td>Waste-derived Fe-Mn oxide/char composite</td><td>Low-chemical Fenton-like degradation</td><td>Co-precipitation, characterization, kinetic study</td><td><span class="badge badge-blue">9.2/10</span></td></tr>
+ <tr><td>2</td><td>Selective metal ion recovery lacks green sorbents</td><td>Leucine/4-aminobenzoic acid functionalized silica</td><td>Microwave-assisted solvent-minimized sorbents</td><td>Surface functionalization, adsorption isotherms</td><td><span class="badge badge-blue">8.8/10</span></td></tr>
+ <tr><td>3</td><td>Stoichiometric oxidants still used in alcohol oxidation</td><td>Cu-Mn mixed oxide replaces Cr-based oxidants</td><td>Selective aerobic oxidation with reusable catalyst</td><td>Co-precipitation, GC/MS, green metrics comparison</td><td><span class="badge badge-blue">8.5/10</span></td></tr>
+ <tr><td>4</td><td>Photocatalytic Cr(VI)+dye degradation not studied together</td><td>Bismuth molybdate on biochar for dual function</td><td>Simultaneous Cr(VI) reduction and organic degradation</td><td>Hydrothermal, scavenger experiments, LED/vis light</td><td><span class="badge badge-blue">8.9/10</span></td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <div class="card">
+ <h3>Which Model Should You Use?</h3>
+ <div class="model-grid">
+ <div class="model-card"><h4>Deepseek</h4><p class="free">Free (3-5 prompts/day)</p><p>Excellent reasoning. Good for smaller datasets.</p></div>
+ <div class="model-card"><h4>Claude</h4><p class="free">Free tier available</p><p>5M free tokens. Great for long paper lists.</p></div>
+ <div class="model-card"><h4>Kimi 2.6</h4><p class="free"> 10M free tokens</p><p>Massive context. Ideal for 30+ papers.</p></div>
+ <div class="model-card"><h4>GLM Turbo</h4><p class="free"> 10M free tokens</p><p>Strong for structured outputs like tables.</p></div>
+ <div class="model-card"><h4>Ollama (local)</h4><p class="free"> Fully free</p><p>Runs locally. No data leaves your machine.</p></div>
+ </div>
+ </div>
+</div>
+
+<div class="tab-panel" id="tab-writing">
+ <div class="card" style="border-left:4px solid var(--green)">
+ <h2>Academic Writing with Jenni AI</h2>
+ <p>Jenni is an AI writing assistant for academic and research writing. It helps you draft, paraphrase, and format manuscripts according to journal standards.</p>
+ </div>
+
+ <div class="card">
+ <h3>Step 1: Create Your First Draft</h3>
+ <img src="slides/slide_18.png" alt="Jenni AI interface" loading="lazy">
+ <p>Jenni provides AI-powered autocomplete, paraphrasing, and citation management. Start with your research outline and let Jenni expand it into full paragraphs.</p>
+ <ul>
+ <li><strong>Autocomplete:</strong> Write a sentence and Jenni suggests the next one</li>
+ <li><strong>Paraphrase:</strong> Rewrite complex sentences for clarity</li>
+ <li><strong>Citations:</strong> Add in-text citations in your target format</li>
+ </ul>
+ </div>
+
+ <div class="card">
+ <h3>Step 2: Target Q1 Journals</h3>
+ <img src="slides/slide_19.png" alt="Q1 journal publishing tips" loading="lazy">
+ <p>Once your draft is ready, refine it for Q1 journal standards. Key areas Q1 reviewers focus on:</p>
+ <div class="table-wrap" style="margin-top:12px">
+ <table>
+ <thead><tr><th>Section</th><th>Q1 Expectation</th><th>Jenni helps by...</th></tr></thead>
+ <tbody>
+ <tr><td>Abstract</td><td>Precise, includes key quantitative results</td><td>Condensing and sharpening language</td></tr>
+ <tr><td>Introduction</td><td>Clear gap statement + novel contribution</td><td>Suggesting stronger opening sentences</td></tr>
+ <tr><td>Methodology</td><td>Reproducible, detailed</td><td>Expanding bullet points into full protocols</td></tr>
+ <tr><td>Results</td><td>Data-driven, objective</td><td>Improving figure descriptions</td></tr>
+ <tr><td>Discussion</td><td>Compares with literature, acknowledges limitations</td><td>Generating comparison paragraphs</td></tr>
+ <tr><td>Conclusion</td><td>Summarizes novelty + future work</td><td>Writing concise closing statements</td></tr>
+ </tbody>
+ </table>
+ </div>
+ <div class="tip">
+ <strong>Remember:</strong> AI assists with language and structure, but you own the intellectual contribution. Always verify facts, data, and citations before submission.
+ </div>
+ </div>
+
+ <div class="card">
+ <h3>Quick Tips for Q1 Writing</h3>
+ <ul>
+ <li><strong>Be specific:</strong> Replace "significantly improved" with actual percentages/values</li>
+ <li><strong>Use active voice:</strong> "We synthesized" rather than "was synthesized"</li>
+ <li><strong>One idea per paragraph:</strong> Each paragraph has a clear topic sentence</li>
+ <li><strong>Strong figures:</strong> Use Jenni to write detailed figure captions</li>
+ <li><strong>Polish references:</strong> Use citation tools for consistent formatting</li>
+ </ul>
+ </div>
+</div>
+
+<div class="tab-panel" id="tab-peerreview">
+ <div class="card" style="border-left:4px solid var(--orange)">
+ <h2>Peer Review Simulation</h2>
+ <p>Before submitting to a journal, simulate a rigorous peer review using a <strong>Master Prompt</strong> with multiple reviewer personas. This helps you catch flaws before editors do.</p>
+ <div class="tip">
+ <strong>Best model for this:</strong> Kimi 2.6 or Gemini 3.1 — they handle long, structured prompts well.
+ </div>
+ </div>
+
+ <div class="card">
+ <h3>The Master Prompt</h3>
+ <img src="slides/slide_20.png" alt="Peer review master prompt" loading="lazy">
+ <p>The prompt creates a panel of: <strong>Reviewer 1</strong> (Domain Expert - novelty &amp; theory), <strong>Reviewer 2</strong> (Strict Methodologist - design &amp; stats), <strong>Reviewer 3</strong> (Critical Skeptic - claims &amp; writing), plus an <strong>Editor-in-Chief</strong> who delivers the final verdict.</p>
+ </div>
+
+ <div class="card">
+ <h3>Build Your Peer Review Prompt</h3>
+
+ <div class="form-group">
+ <label for="pr-field">Field / Discipline</label>
+ <input type="text" id="pr-field" placeholder="e.g., Machine Learning, Green Chemistry, Oncology...">
+ </div>
+ <div class="form-group">
+ <label for="pr-journal">Target Journal (optional)</label>
+ <input type="text" id="pr-journal" placeholder="e.g., Nature, Green Chemistry, IEEE TPAMI...">
+ </div>
+ <div class="form-group">
+ <label for="pr-stringency">Review Stringency</label>
+ <select id="pr-stringency">
+ <option value="Standard Q1">Standard Q1</option>
+ <option value="Top 1% (Nature/Science tier)">Top 1% (Nature/Science tier)</option>
+ <option value="Constructive">Constructive (mentoring style)</option>
+ </select>
+ </div>
+ <div class="form-group">
+ <label for="pr-type">Manuscript Type</label>
+ <select id="pr-type">
+ <option value="Full paper">Full paper</option>
+ <option value="Abstract only">Abstract only</option>
+ <option value="Methods section">Methods section</option>
+ <option value="Draft">Draft</option>
+ </select>
+ </div>
+ <div class="form-group">
+ <label for="pr-focus">Special Focus (optional)</label>
+ <input type="text" id="pr-focus" placeholder="e.g., Pay attention to statistical analysis">
+ </div>
+ <div class="form-group">
+ <label for="pr-manuscript">Paste Your Manuscript / Abstract</label>
+ <textarea id="pr-manuscript" class="code" rows="8" placeholder="Paste your full paper, abstract, or methods section here..."></textarea>
+ </div>
+
+ <button class="btn btn-primary glow-btn" onclick="buildPeerReviewPrompt()">Generate Prompt</button>
+ <button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="document.getElementById('pr-output-card').classList.add('hidden')">Clear</button>
+ </div>
+
+ <div class="card hidden" id="pr-output-card">
+ <div class="prompt-actions">
+ <button class="btn btn-success btn-sm" onclick="copyPrompt('pr-prompt-output')">Copy Copy Prompt</button>
+ </div>
+ <div class="prompt-box" id="pr-prompt-output"></div>
+ </div>
+
+ <div class="card">
+ <div class="sample-toggle" onclick="toggleSample('pr-sample')">
+ <span id="pr-sample-icon">▶</span> Show Sample Output
+ </div>
+ <div class="sample-content" id="pr-sample">
+ <div style="margin-bottom:16px">
+ <h4 style="color:var(--red);font-size:1rem;margin-bottom:8px"> EDITORIAL VERDICT</h4>
+ <p><strong>Decision:</strong><span class="badge badge-orange">Major Revisions</span></p>
+ <p style="color:var(--text-dim);margin-top:6px">The manuscript addresses a relevant question but suffers from significant methodological limitations and overclaims its novelty. Reviewer 2's concerns about statistical power and confound control must be addressed before resubmission. The core idea has merit, but execution does not yet meet Q1 standards.</p>
+ </div>
+ <div style="margin-bottom:16px">
+ <h4 style="color:var(--accent);font-size:1rem;margin-bottom:8px"> REVIEWER 1 — DOMAIN EXPERT</h4>
+ <div class="critique-major"><strong>[MAJOR]</strong> Literature review cites only 18 papers and omits key works from 2023–2025 in this domain.</div>
+ <div class="critique-minor"><strong>[MINOR]</strong> Figure 3 is referenced before Figure 2 in Results. Renumber.</div>
+ </div>
+ <div style="margin-bottom:16px">
+ <h4 style="color:var(--orange);font-size:1rem;margin-bottom:8px"> REVIEWER 2 — STRICT METHODOLOGIST</h4>
+ <div class="critique-critical"><strong>[CRITICAL]</strong> Sample size n=12 per group yields statistical power of only 0.34. Missing power analysis.</div>
+ <div class="critique-major"><strong>[MAJOR]</strong> No correction for multiple comparisons despite 14 separate hypothesis tests.</div>
+ <div class="critique-minor"><strong>[MINOR]</strong> No code repository provided for reproducibility.</div>
+ </div>
+ <div>
+ <h4 style="color:var(--green);font-size:1rem;margin-bottom:8px"> MANDATORY REVISION CHECKLIST</h4>
+ <ol style="color:var(--text-dim)">
+ <li>Conduct a prospective power analysis and increase sample size</li>
+ <li>Apply Bonferroni or FDR correction to all multiple comparisons</li>
+ <li>Expand literature review to include 2023–2025 publications</li>
+ <li>Provide a public code repository (GitHub, Zenodo) for reproducibility</li>
+ <li>Rewrite abstract to reflect actual findings, removing unsubstantiated claims</li>
+ <li>Add a dedicated Limitations section with specific threats to validity</li>
+ </ol>
+ </div>
+ </div>
+ </div>
+</div>
+
+</div>
+
+<footer>
+ <div class="container">
+ <p>AI in Scientific Research Workshop — Created by Khayrat Alameer | PSAU</p>
+ <p style="margin-top:4px;font-size:.8rem;color:var(--text-dim)">GitHub: Khayrate-Cod · LinkedIn: Khayrat Alameer</p>
+ </div>
+</footer>
+
+<script>
+document.querySelectorAll('.tab-btn').forEach(function(btn){
+ btn.addEventListener('click',function(){
+ document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+ document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active')});
+ btn.classList.add('active');
+ document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+ });
+});
+
+document.querySelectorAll('.step-card').forEach(function(card){
+ var h=card.querySelector('.step-header');
+ if(h)h.addEventListener('click',function(){card.classList.toggle('open')});
+});
+
+function toggleSample(id){
+ var el=document.getElementById(id);
+ var icon=document.getElementById(id+'-icon');
+ el.classList.toggle('show');
+ icon.textContent=el.classList.contains('show')?'▼':'▶';
+}
+
+function showToast(msg){
+ var t=document.getElementById('toast');
+ t.textContent=msg||'Copied to clipboard!';
+ t.classList.add('show');
+ setTimeout(function(){t.classList.remove('show')},1800);
+}
+
+function copyPrompt(elId){
+ var el=document.getElementById(elId);
+ if(!el.textContent.trim()){showToast('Nothing to copy. Generate a prompt first!');return}
+ navigator.clipboard.writeText(el.textContent).then(function(){
+ showToast('Copied to clipboard!');
+ }).catch(function(){
+ showToast('Failed to copy. Select manually.');
+ });
+}
+
+function buildIdeationPrompt(){
+ var field=document.getElementById('ideation-field').value||'[Your Research Field]';
+ var papers=document.getElementById('ideation-papers').value||'13';
+ var data=document.getElementById('ideation-data').value||'[Paste your paper data here]';
+ var model=document.getElementById('ideation-model').value;
+ var prompt='## Role\nYou are a senior academic researcher and expert in '+field+', yield optimization, and defect analysis. Your expertise includes peer-reviewed publication, research methodology, and identifying novel contributions for top-tier (Q1) journals.\n\n## Task\nAnalyze the following dataset of '+papers+' research papers on '+field+'. Each entry contains: paper title, summary, yield/defect outcomes, and limitations.\n\n## Analysis Requirements\n### 1. Systematic Gap Identification\n- Cross-analyze all '+papers+' papers to find recurring blind spots\n- Identify methodological limitations not addressed in existing work\n- Detect underexplored variables, contexts, or populations\n\n### 2. Novelty Discovery\nFor each gap identified, specify:\n- What makes it novel (vs. existing approaches)\n- How it advances current state-of-the-art\n- What new methodology or framework could address it\n\n### 3. Research Contribution Mapping\nMap each opportunity to Q1 journal standards:\n- Theoretical advancement (new model/framework)\n- Methodological innovation (novel techniques)\n- Empirical contribution (new data/insights)\n- Practical impact (industry relevance)\n\n### 4. Ideation with Specificity\nFor each research direction, provide:\n- Research question/hypothesis\n- Proposed methodology\n- Expected outcome and novelty\n- Target Q1 journals and fit\n\n## Output Format\n| Gap # | Description | Novelty Aspect | Research Direction | Methodology | Q1 Fit Score |\n|-------|-------------|-----------------|---------------------|-------------|---------------|\nThen provide:\n1. Executive Summary of top 5 research opportunities\n2. Detailed elaboration of each opportunity (1-2 paragraphs)\n3. Recommended publication venues\n\n## Your Paper Data\n'+data+'\n\n## Recommended Model\n'+model;
+ document.getElementById('ideation-prompt-output').textContent=prompt;
+ var card=document.getElementById('ideation-output-card');
+ card.classList.remove('hidden');
+ card.scrollIntoView({behavior:'smooth',block:'start'});
+ showToast('Prompt generated!');
+}
+
+function buildPeerReviewPrompt(){
+ var field=document.getElementById('pr-field').value||'[Field / Discipline]';
+ var journal=document.getElementById('pr-journal').value||'[Target Journal]';
+ var stringency=document.getElementById('pr-stringency').value;
+ var type=document.getElementById('pr-type').value;
+ var focus=document.getElementById('pr-focus').value||'[Optional special focus]';
+ var manuscript=document.getElementById('pr-manuscript').value||'[Paste your manuscript here]';
+ var prompt='Act as a panel of three world-class peer reviewers and an Editor-in-Chief for a top-tier Q1 scientific journal.\n\nREVIEWER 1 - THE DOMAIN EXPERT\nYour lens is novelty, theoretical depth, and scholarly positioning.\n\nREVIEWER 2 - THE STRICT METHODOLOGIST\nYour lens is design, data, analysis, and reproducibility. Be aggressive.\n\nREVIEWER 3 - THE CRITICAL SKEPTIC\nYour lens is argumentation, writing, conclusions, and intellectual honesty.\n\nEDITOR-IN-CHIEF\nSynthesize and issue a final editorial decision: Accept / Minor Revisions / Major Revisions / Reject.\n\n---\nField: '+field+'\nTarget Journal: '+journal+'\nStringency: '+stringency+'\nType: '+type+'\nFocus: '+focus+'\n\nMANUSCRIPT:\n'+manuscript;
+ document.getElementById('pr-prompt-output').textContent=prompt;
+ var card=document.getElementById('pr-output-card');
+ card.classList.remove('hidden');
+ card.scrollIntoView({behavior:'smooth',block:'start'});
+ showToast('Prompt generated!');
+}
+
+// Scroll progress bar
+window.addEventListener('scroll',function(){
+ var h=document.documentElement;
+ var p=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100;
+ document.getElementById('scroll-progress').style.width=p+'%';
+});
+</script>
+</body>
+</html>
